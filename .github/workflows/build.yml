@@ -16,16 +16,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
       - name: Unzip project
         run: unzip -o sanzXyren-project.zip -d project_src
 
       - name: Build APK
         run: |
-          GRADLEW=$(find project_src -name gradlew | head -n 1)
-          echo "Found: $GRADLEW"
-          cd "$(dirname "$GRADLEW")"
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          SETTINGS=$(find project_src -name "settings.gradle*" | head -n 1)
+          echo "Found: $SETTINGS"
+          cd "$(dirname "$SETTINGS")"
+          gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
