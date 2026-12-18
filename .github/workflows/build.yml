@@ -1,0 +1,34 @@
+name: Build sanzXyren APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Unzip project
+        run: unzip -o sanzXyren-project.zip -d project_src
+
+      - name: Build APK
+        run: |
+          GRADLEW=$(find project_src -name gradlew | head -n 1)
+          echo "Found: $GRADLEW"
+          cd "$(dirname "$GRADLEW")"
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanzXyren-apk
+          path: project_src/**/*.apk
